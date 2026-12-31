@@ -157,6 +157,9 @@ class ModuleDetailScreen extends StatelessWidget {
                     isCompleted: settings.isLessonCompleted(
                       module.lessons[i].id,
                     ),
+                    isSaved: settings.isLessonSaved(module.lessons[i].id),
+                    onToggleSave: () =>
+                        settings.toggleLessonSaved(module.lessons[i].id),
                     onToggleComplete: () => settings.toggleLessonCompleted(
                       module.lessons[i].id,
                       moduleId: module.id,
@@ -195,12 +198,16 @@ class _LessonCard extends StatelessWidget {
     required this.lesson,
     required this.totalLessons,
     required this.isCompleted,
+    required this.isSaved,
+    required this.onToggleSave,
     required this.onToggleComplete,
   });
 
   final LearningLesson lesson;
   final int totalLessons;
   final bool isCompleted;
+  final bool isSaved;
+  final VoidCallback onToggleSave;
   final VoidCallback onToggleComplete;
 
   @override
@@ -258,6 +265,16 @@ class _LessonCard extends StatelessWidget {
                     ),
                     Text(lesson.title, style: textTheme.titleSmall),
                   ],
+                ),
+              ),
+              IconButton(
+                tooltip: isSaved ? 'Remove bookmark' : 'Save lesson',
+                onPressed: onToggleSave,
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: isSaved ? colors.primary : colors.onSurfaceVariant,
                 ),
               ),
             ],

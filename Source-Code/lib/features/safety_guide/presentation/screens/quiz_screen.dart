@@ -64,7 +64,11 @@ class _QuizScreenState extends State<QuizScreen> {
     }
     final isNewBest = await context
         .read<SettingsController>()
-        .recordQuizScore(_difficulty.name, _score);
+        .recordQuizAttempt(
+          difficultyKey: _difficulty.name,
+          score: _score,
+          totalQuestions: _questions.length,
+        );
     if (!mounted) return;
     setState(() {
       _isNewBest = isNewBest;

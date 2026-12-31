@@ -142,7 +142,17 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Learning Modules')),
+      appBar: AppBar(
+        title: const Text('Learning Modules'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => context.push(AppRoutes.progress),
+            icon: const Icon(Icons.emoji_events_outlined, size: 18),
+            label: const Text('Progress'),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: AppResponsiveContainer(

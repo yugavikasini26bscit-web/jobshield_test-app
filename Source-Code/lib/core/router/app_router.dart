@@ -8,6 +8,7 @@ import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/safety_guide/presentation/screens/learning_modules_screen.dart';
+import '../../features/safety_guide/presentation/screens/learning_progress_screen.dart';
 import '../../features/safety_guide/presentation/screens/legal_awareness_screen.dart';
 import '../../features/safety_guide/presentation/screens/module_detail_screen.dart';
 import '../../features/safety_guide/presentation/screens/quiz_screen.dart';
@@ -214,6 +215,14 @@ abstract final class AppRouter {
           pageBuilder: (context, state) => _fadeSlidePage(
             state: state,
             child: const QuizScreen(),
+          ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.progress,
+          pageBuilder: (context, state) => _fadeSlidePage(
+            state: state,
+            child: const LearningProgressScreen(),
           ),
         ),
         GoRoute(

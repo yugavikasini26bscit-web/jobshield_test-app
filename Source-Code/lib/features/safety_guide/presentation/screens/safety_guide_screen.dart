@@ -178,6 +178,50 @@ class SafetyGuideScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppCard(
+                  onTap: () => context.push(AppRoutes.progress),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  borderColor: colors.secondary.withValues(alpha: 0.25),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.emoji_events_rounded,
+                          color: colors.secondary,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Saved Lessons & Achievements',
+                              style: textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Bookmarks, completed topics, quiz history & badges',
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
                   onTap: () => context.push(AppRoutes.legalAwareness),
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   borderColor: colors.primary.withValues(alpha: 0.25),

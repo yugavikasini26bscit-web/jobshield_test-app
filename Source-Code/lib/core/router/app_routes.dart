@@ -13,6 +13,7 @@ abstract final class AppRoutes {
   static const String learn = '/learn';
   static const String moduleDetail = '/learn/:id';
   static const String quiz = '/quiz';
+  static const String progress = '/progress';
   static const String legalAwareness = '/legal-awareness';
   static const String settings = '/settings';
 
