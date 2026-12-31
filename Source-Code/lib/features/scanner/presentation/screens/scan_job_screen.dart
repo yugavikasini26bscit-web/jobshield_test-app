@@ -418,6 +418,11 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
         title: const Text('Scan Job Offer'),
         actions: [
           TextButton.icon(
+            onPressed: () => context.push(AppRoutes.checker),
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: const Text('Checkers'),
+          ),
+          TextButton.icon(
             onPressed: _clearForm,
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Clear'),

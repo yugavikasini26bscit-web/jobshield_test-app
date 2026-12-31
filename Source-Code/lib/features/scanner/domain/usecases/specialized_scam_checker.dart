@@ -267,7 +267,7 @@ class SpecializedScamChecker {
       'bond amount',
       'pay first',
     ];
-    final matchedFee = _firstMatch(lower, feeKeywords);
+    final matchedFee = _firstNonNegatedMatch(lower, feeKeywords);
     if (matchedFee != null) {
       findings.add(
         CheckerFinding(
@@ -660,6 +660,25 @@ class SpecializedScamChecker {
   String? _firstMatch(String text, List<String> keywords) {
     for (final keyword in keywords) {
       if (text.contains(keyword)) return keyword;
+    }
+    return null;
+  }
+
+  /// Avoids false positives when a fee phrase is clearly negated (e.g. "no registration fee").
+  String? _firstNonNegatedMatch(String text, List<String> keywords) {
+    for (final keyword in keywords) {
+      var startIndex = 0;
+      while (true) {
+        final index = text.indexOf(keyword, startIndex);
+        if (index == -1) break;
+        final prefixStart = index - 28 < 0 ? 0 : index - 28;
+        final prefix = text.substring(prefixStart, index);
+        final isNegated = RegExp(
+          r'\b(no|zero|never|without|not\s+any)\b[^.!?;]*$',
+        ).hasMatch(prefix);
+        if (!isNegated) return keyword;
+        startIndex = index + keyword.length;
+      }
     }
     return null;
   }

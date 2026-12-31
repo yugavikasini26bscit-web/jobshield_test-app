@@ -312,12 +312,14 @@ class DashboardQuickActions extends StatelessWidget {
     required this.onHistoryTap,
     required this.onGuideTap,
     required this.onSettingsTap,
+    this.onCheckerTap,
   });
 
   final VoidCallback onScanTap;
   final VoidCallback onHistoryTap;
   final VoidCallback onGuideTap;
   final VoidCallback onSettingsTap;
+  final ValueChanged<String>? onCheckerTap;
 
   @override
   Widget build(BuildContext context) {
@@ -381,6 +383,42 @@ class DashboardQuickActions extends StatelessWidget {
             );
           },
         ),
+        if (onCheckerTap != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              ActionChip(
+                avatar: Icon(
+                  Icons.payments_outlined,
+                  size: 16,
+                  color: tokens.highRiskColor,
+                ),
+                label: const Text('Payment Check'),
+                onPressed: () => onCheckerTap!('payment'),
+              ),
+              ActionChip(
+                avatar: Icon(
+                  Icons.person_search_outlined,
+                  size: 16,
+                  color: colors.primary,
+                ),
+                label: const Text('Recruiter Check'),
+                onPressed: () => onCheckerTap!('recruiter'),
+              ),
+              ActionChip(
+                avatar: Icon(
+                  Icons.trending_up_rounded,
+                  size: 16,
+                  color: tokens.cautionColor,
+                ),
+                label: const Text('Offer Check'),
+                onPressed: () => onCheckerTap!('offer'),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

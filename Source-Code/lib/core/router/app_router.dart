@@ -10,6 +10,8 @@ import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/safety_guide/presentation/screens/safety_guide_screen.dart';
 import '../../features/safety_guide/presentation/screens/settings_screen.dart';
 import '../../features/scanner/domain/entities/job_scan_result.dart';
+import '../../features/scanner/domain/usecases/specialized_scam_checker.dart';
+import '../../features/scanner/presentation/screens/scam_checker_screen.dart';
 import '../../features/scanner/presentation/screens/scan_history_screen.dart';
 import '../../features/scanner/presentation/screens/scan_job_screen.dart';
 import '../../features/scanner/presentation/screens/scan_result_screen.dart';
@@ -164,6 +166,22 @@ abstract final class AppRouter {
                 scanId: id,
                 initialResult: extra is JobScanResult ? extra : null,
               ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.checker,
+          pageBuilder: (context, state) {
+            final tab = state.uri.queryParameters['tab'];
+            final initial = switch (tab) {
+              'recruiter' => CheckerCategory.recruiter,
+              'offer' => CheckerCategory.offer,
+              _ => CheckerCategory.payment,
+            };
+            return _fadeSlidePage(
+              state: state,
+              child: ScamCheckerScreen(initialCategory: initial),
             );
           },
         ),

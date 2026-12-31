@@ -49,6 +49,7 @@ class DashboardScreen extends StatelessWidget {
       onHistoryTap: () => context.go(AppRoutes.history),
       onGuideTap: () => context.go(AppRoutes.guide),
       onSettingsTap: () => context.push(AppRoutes.settings),
+      onCheckerTap: (tab) => context.push(AppRoutes.checkerPath(tab)),
     );
 
     final learningProgress = DashboardLearningProgressCard(
