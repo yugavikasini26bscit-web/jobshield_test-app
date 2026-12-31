@@ -7,7 +7,9 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
+import '../../features/safety_guide/presentation/screens/learning_modules_screen.dart';
 import '../../features/safety_guide/presentation/screens/legal_awareness_screen.dart';
+import '../../features/safety_guide/presentation/screens/module_detail_screen.dart';
 import '../../features/safety_guide/presentation/screens/safety_guide_screen.dart';
 import '../../features/safety_guide/presentation/screens/settings_screen.dart';
 import '../../features/scanner/domain/entities/job_scan_result.dart';
@@ -183,6 +185,25 @@ abstract final class AppRouter {
             return _fadeSlidePage(
               state: state,
               child: ScamCheckerScreen(initialCategory: initial),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.learn,
+          pageBuilder: (context, state) => _fadeSlidePage(
+            state: state,
+            child: const LearningModulesScreen(),
+          ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.moduleDetail,
+          pageBuilder: (context, state) {
+            final id = state.pathParameters['id'] ?? '';
+            return _fadeSlidePage(
+              state: state,
+              child: ModuleDetailScreen(moduleId: id),
             );
           },
         ),
