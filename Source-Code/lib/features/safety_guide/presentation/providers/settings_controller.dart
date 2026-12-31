@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/storage_keys.dart';
+import '../../domain/entities/quiz_attempt.dart';
 
 /// Persists user preferences including theme, detection strictness, and onboarding state.
 class SettingsController extends ChangeNotifier {
@@ -16,7 +19,9 @@ class SettingsController extends ChangeNotifier {
   List<String> _onboardingGoals = const ['Internships'];
   Set<String> _completedSafetyTipIds = {};
   Set<String> _completedLessonIds = {};
+  Set<String> _savedLessonIds = {};
   Map<String, int> _quizBestScores = {};
+  List<QuizAttempt> _quizHistory = const [];
 
   ThemeMode get themeMode => _themeMode;
   bool get strictDetection => _strictDetection;
@@ -26,6 +31,8 @@ class SettingsController extends ChangeNotifier {
   Set<String> get completedSafetyTipIds =>
       Set.unmodifiable(_completedSafetyTipIds);
   Set<String> get completedLessonIds => Set.unmodifiable(_completedLessonIds);
+  Set<String> get savedLessonIds => Set.unmodifiable(_savedLessonIds);
+  List<QuizAttempt> get quizHistory => List.unmodifiable(_quizHistory);
 
   bool isSafetyTipCompleted(String tipId) =>
       _completedSafetyTipIds.contains(tipId);
@@ -33,8 +40,12 @@ class SettingsController extends ChangeNotifier {
   bool isLessonCompleted(String lessonId) =>
       _completedLessonIds.contains(lessonId);
 
+  bool isLessonSaved(String lessonId) => _savedLessonIds.contains(lessonId);
+
   int get completedSafetyTipCount => _completedSafetyTipIds.length;
   int get completedLessonCount => _completedLessonIds.length;
+  int get savedLessonCount => _savedLessonIds.length;
+  int get quizAttemptCount => _quizHistory.length;
 
   int? bestQuizScoreFor(String difficultyKey) => _quizBestScores[difficultyKey];
 
@@ -50,6 +61,66 @@ class SettingsController extends ChangeNotifier {
     final encoded = updated.entries.map((e) => '${e.key}:${e.value}').toList();
     await _prefs.setStringList(StorageKeys.quizBestScores, encoded);
     return true;
+  }
+
+  /// Automatically appends a completed quiz attempt to persistent history
+  /// and updates the best score for [difficultyKey].
+  /// Returns `true` when a new high score is achieved.
+  Future<bool> recordQuizAttempt({
+    required String difficultyKey,
+    required int score,
+    required int totalQuestions,
+  }) async {
+    final now = DateTime.now();
+    final attempt = QuizAttempt(
+      id: 'quiz_${now.microsecondsSinceEpoch}',
+      difficultyName: difficultyKey,
+      score: score,
+      totalQuestions: totalQuestions,
+      completedAt: now,
+    );
+
+    final previous = _quizBestScores[difficultyKey];
+    final isNewBest = previous == null || score > previous;
+    if (isNewBest) {
+      final updatedScores = Map<String, int>.from(_quizBestScores);
+      updatedScores[difficultyKey] = score;
+      _quizBestScores = updatedScores;
+    }
+
+    _quizHistory = [attempt, ..._quizHistory].take(50).toList();
+    notifyListeners();
+
+    await _prefs.setString(
+      StorageKeys.quizHistory,
+      jsonEncode(_quizHistory.map((item) => item.toJson()).toList()),
+    );
+    if (isNewBest) {
+      final encoded = _quizBestScores.entries
+          .map((e) => '${e.key}:${e.value}')
+          .toList();
+      await _prefs.setStringList(StorageKeys.quizBestScores, encoded);
+    }
+    return isNewBest;
+  }
+
+  Future<void> clearQuizHistory() async {
+    _quizHistory = const [];
+    notifyListeners();
+    await _prefs.remove(StorageKeys.quizHistory);
+  }
+
+  Future<void> toggleLessonSaved(String lessonId) async {
+    final updated = Set<String>.from(_savedLessonIds);
+    if (!updated.remove(lessonId)) {
+      updated.add(lessonId);
+    }
+    _savedLessonIds = updated;
+    notifyListeners();
+    await _prefs.setStringList(
+      StorageKeys.savedLessons,
+      _savedLessonIds.toList()..sort(),
+    );
   }
 
   int completedLessonsIn(Iterable<String> lessonIds) =>
@@ -88,6 +159,10 @@ class SettingsController extends ChangeNotifier {
     if (storedLessons != null) {
       _completedLessonIds = storedLessons.toSet();
     }
+    final storedSaved = _prefs.getStringList(StorageKeys.savedLessons);
+    if (storedSaved != null) {
+      _savedLessonIds = storedSaved.toSet();
+    }
     final storedScores = _prefs.getStringList(StorageKeys.quizBestScores);
     if (storedScores != null) {
       final parsed = <String, int>{};
@@ -99,6 +174,20 @@ class SettingsController extends ChangeNotifier {
         }
       }
       _quizBestScores = parsed;
+    }
+    final rawHistory = _prefs.getString(StorageKeys.quizHistory);
+    if (rawHistory != null && rawHistory.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawHistory);
+        if (decoded is List) {
+          _quizHistory = decoded
+              .whereType<Map<String, dynamic>>()
+              .map(QuizAttempt.fromJson)
+              .toList();
+        }
+      } catch (_) {
+        _quizHistory = const [];
+      }
     }
     notifyListeners();
   }
