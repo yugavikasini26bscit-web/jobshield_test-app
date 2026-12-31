@@ -43,8 +43,25 @@ class HeuristicScamAnalyzer {
         'refundable deposit',
         'wire transfer',
         'gift card',
+        'upi payment',
         'crypto',
         'bitcoin',
+      ],
+    ),
+    _HeuristicRule(
+      id: 'fake_check_equipment',
+      title: 'Check-cashing or equipment vendor scam',
+      description:
+          'Sending a check to deposit and purchase equipment from a specific vendor is a classic overpayment scam.',
+      severity: RedFlagSeverity.high,
+      weight: 36,
+      keywords: [
+        'cash this check',
+        'deposit the check',
+        'buy equipment from',
+        'approved vendor',
+        'mobile deposit',
+        'home office check',
       ],
     ),
     _HeuristicRule(
@@ -60,6 +77,23 @@ class HeuristicScamAnalyzer {
         'contact on whatsapp',
         'signal app',
         'hangouts interview',
+        'text-only interview',
+      ],
+    ),
+    _HeuristicRule(
+      id: 'task_scam',
+      title: 'Suspicious task or recharge-based earning',
+      description:
+          'Offers asking you to like videos, rate apps, or recharge balances for commission are typically fraudulent task scams.',
+      severity: RedFlagSeverity.high,
+      weight: 30,
+      keywords: [
+        'rate apps',
+        'like youtube videos',
+        'subscribe and earn',
+        'recharge balance',
+        'commission per task',
+        'prepaid task',
       ],
     ),
     _HeuristicRule(
@@ -107,6 +141,7 @@ class HeuristicScamAnalyzer {
       keywords: [
         'bank account details',
         'credit card',
+        'cvv',
         'otp',
         'ssn',
         'social security',
