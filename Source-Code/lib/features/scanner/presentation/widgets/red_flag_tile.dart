@@ -4,8 +4,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../domain/entities/red_flag.dart';
+import '../../domain/usecases/risk_assessment_advisor.dart';
 
-/// Displays an individual detected scam red flag with theme-aware severity styling.
+/// Displays an individual detected scam red flag with severity styling,
+/// score weight, matched signal, and an actionable safety tip.
 class RedFlagTile extends StatelessWidget {
   const RedFlagTile({super.key, required this.flag});
 
@@ -99,26 +101,70 @@ class RedFlagTile extends StatelessWidget {
                     height: 1.45,
                   ),
                 ),
-                if (flag.matchedPhrase != null) ...[
-                  const SizedBox(height: AppSpacing.sm + 2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.tokens.surfaceElevated,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Signal: "${flag.matchedPhrase}"',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: accent,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(height: AppSpacing.sm + 2),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '+${flag.weight} pts impact',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    if (flag.matchedPhrase != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.tokens.surfaceElevated,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Signal: "${flag.matchedPhrase}"',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: 15,
+                      color: colors.secondary,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        RiskAssessmentAdvisor.tipForFlag(flag),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -9,10 +10,14 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_primary_button.dart';
 import '../../../../core/widgets/app_responsive.dart';
 import '../../../safety_guide/presentation/providers/settings_controller.dart';
+import '../../data/datasources/heuristic_scam_analyzer.dart';
+import '../../domain/entities/job_scan_result.dart';
 import '../../domain/repositories/scan_repository.dart';
 import '../providers/scan_controller.dart';
+import '../widgets/assessment_widgets.dart';
 
-/// Responsive job-offer scanner screen with grouped fields and live safety checklist.
+/// Responsive interactive job-offer scanner with live risk preview, sample presets,
+/// strict-mode toggle, and offline warning checklist.
 class ScanJobScreen extends StatefulWidget {
   const ScanJobScreen({super.key});
 
@@ -22,6 +27,7 @@ class ScanJobScreen extends StatefulWidget {
 
 class _ScanJobScreenState extends State<ScanJobScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _analyzer = const HeuristicScamAnalyzer();
   final _titleController = TextEditingController();
   final _companyController = TextEditingController();
   final _emailController = TextEditingController();
@@ -29,13 +35,53 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
   final _descriptionController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _titleController.addListener(_onInputChanged);
+    _emailController.addListener(_onInputChanged);
+    _urlController.addListener(_onInputChanged);
+    _descriptionController.addListener(_onInputChanged);
+  }
+
+  void _onInputChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    _titleController.removeListener(_onInputChanged);
+    _emailController.removeListener(_onInputChanged);
+    _urlController.removeListener(_onInputChanged);
+    _descriptionController.removeListener(_onInputChanged);
     _titleController.dispose();
     _companyController.dispose();
     _emailController.dispose();
     _urlController.dispose();
     _descriptionController.dispose();
     super.dispose();
+  }
+
+  JobScanResult? _buildLivePreview(bool strictMode) {
+    final description = _descriptionController.text.trim();
+    if (description.length < AppConstants.minDescriptionLength) return null;
+    return _analyzer.analyze(
+      ScanRequest(
+        jobTitle: _titleController.text.trim().isEmpty
+            ? 'Untitled Offer'
+            : _titleController.text.trim(),
+        companyName: _companyController.text.trim().isEmpty
+            ? 'Unknown Company'
+            : _companyController.text.trim(),
+        description: description,
+        recruiterEmail: _emailController.text.trim().isEmpty
+            ? null
+            : _emailController.text.trim(),
+        sourceUrl: _urlController.text.trim().isEmpty
+            ? null
+            : _urlController.text.trim(),
+        strictMode: strictMode,
+      ),
+    );
   }
 
   void _fillSuspiciousSample() {
@@ -47,6 +93,15 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
         'Urgent hiring! No experience required. Earn \$500 a day working 1 hour from home. '
         'Contact on WhatsApp or Telegram for an instant offer. A refundable registration fee is '
         'required before onboarding and you must share bank account details.';
+  }
+
+  void _fillCautionSample() {
+    _titleController.text = 'Part-Time Marketing Coordinator';
+    _companyController.text = 'BrightGrowth Media';
+    _emailController.text = 'recruiter.brightgrowth@gmail.com';
+    _urlController.text = 'https://tinyurl.com/bg-marketing-role';
+    _descriptionController.text =
+        'Urgent hiring for a remote marketing assistant to schedule social media posts and support weekly campaigns. Reply quickly to confirm your slot.';
   }
 
   void _fillSafeSample() {
@@ -103,11 +158,14 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
   @override
   Widget build(BuildContext context) {
     final scanController = context.watch<ScanController>();
-    final strictMode = context.watch<SettingsController>().strictDetection;
+    final settings = context.watch<SettingsController>();
+    final strictMode = settings.strictDetection;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final useTwoColumns =
         MediaQuery.sizeOf(context).width >= AppBreakpoints.twoColumnForm;
+    final descLength = _descriptionController.text.trim().length;
+    final livePreview = _buildLivePreview(strictMode);
 
     final formContent = Form(
       key: _formKey,
@@ -120,12 +178,21 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
             children: [
               ActionChip(
                 avatar: Icon(
+                  Icons.gpp_bad_outlined,
+                  size: 16,
+                  color: context.tokens.highRiskColor,
+                ),
+                label: const Text('Try scam sample'),
+                onPressed: _fillSuspiciousSample,
+              ),
+              ActionChip(
+                avatar: Icon(
                   Icons.warning_amber_rounded,
                   size: 16,
                   color: context.tokens.cautionColor,
                 ),
-                label: const Text('Try scam sample'),
-                onPressed: _fillSuspiciousSample,
+                label: const Text('Try caution sample'),
+                onPressed: _fillCautionSample,
               ),
               ActionChip(
                 avatar: Icon(
@@ -212,7 +279,26 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Job Offer Message', style: textTheme.titleSmall),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Job Offer Message',
+                        style: textTheme.titleSmall,
+                      ),
+                    ),
+                    Text(
+                      descLength >= AppConstants.minDescriptionLength
+                          ? 'Ready to analyze'
+                          : '$descLength / ${AppConstants.minDescriptionLength} min',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: descLength >= AppConstants.minDescriptionLength
+                            ? context.tokens.safeColor
+                            : colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _descriptionController,
@@ -226,8 +312,8 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
                   ),
                   validator: (value) {
                     final trimmed = value?.trim() ?? '';
-                    if (trimmed.length < 20) {
-                      return 'Paste at least 20 characters to run an accurate check';
+                    if (trimmed.length < AppConstants.minDescriptionLength) {
+                      return 'Paste at least ${AppConstants.minDescriptionLength} characters to run an accurate check';
                     }
                     return null;
                   },
@@ -237,7 +323,7 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
           ),
           const SizedBox(height: AppSpacing.xl),
           AppPrimaryButton(
-            label: 'Analyze Job Offer',
+            label: 'Generate Full Risk Report',
             icon: Icons.shield_rounded,
             isLoading: scanController.isScanning,
             onPressed: _submitScan,
@@ -249,43 +335,44 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
     final sidebarInfo = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        LiveRiskPreviewCard(
+          previewResult: livePreview,
+          charCount: descLength,
+          minChars: AppConstants.minDescriptionLength,
+        ),
+        const SizedBox(height: AppSpacing.lg),
         AppCard(
-          color: colors.primaryContainer.withValues(alpha: 0.42),
+          padding: EdgeInsets.zero,
+          color: colors.primaryContainer.withValues(alpha: 0.36),
           borderColor: colors.primary.withValues(alpha: 0.25),
-          padding: const EdgeInsets.all(AppSpacing.lg),
           showShadow: false,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
+          child: Material(
+            color: Colors.transparent,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: AppRadii.cardBorderRadius,
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: 4,
+              ),
+              secondary: Icon(
                 Icons.privacy_tip_rounded,
                 color: colors.primary,
                 size: 22,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strictMode
-                          ? 'Strict Detection Active'
-                          : 'Standard Detection Active',
-                      style: textTheme.titleSmall?.copyWith(
-                        color: colors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'All checks execute locally on your device. No job text leaves this app.',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
+              title: Text(
+                'Strict Detection Mode',
+                style: textTheme.titleSmall?.copyWith(color: colors.primary),
               ),
-            ],
+              subtitle: Text(
+                strictMode
+                    ? 'Active · Higher scrutiny on free emails & brief posts'
+                    : 'Standard · Balanced offline heuristic checks',
+                style: textTheme.bodySmall?.copyWith(color: colors.onSurface),
+              ),
+              value: strictMode,
+              onChanged: settings.setStrictDetection,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -298,7 +385,11 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
               const SizedBox(height: AppSpacing.md),
               const _CheckItem(
                 icon: Icons.payments_outlined,
-                label: 'Upfront fees, deposits, or crypto payment asks',
+                label: 'Upfront fees, deposits, check scams, or crypto asks',
+              ),
+              const _CheckItem(
+                icon: Icons.task_alt_rounded,
+                label: 'Prepaid task, video-liking, or app-rating scams',
               ),
               const _CheckItem(
                 icon: Icons.forum_outlined,
@@ -314,7 +405,7 @@ class _ScanJobScreenState extends State<ScanJobScreen> {
               ),
               const _CheckItem(
                 icon: Icons.password_rounded,
-                label: 'Premature bank, OTP, or government ID requests',
+                label: 'Premature bank, CVV, OTP, or government ID requests',
               ),
             ],
           ),

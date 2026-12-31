@@ -2,20 +2,25 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/date_formatter.dart';
-import '../../../../core/utils/risk_score_helper.dart';
 import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
 import '../../../../core/widgets/risk_gauge.dart';
+import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/risk_score_helper.dart';
 import '../../domain/entities/job_scan_result.dart';
+import '../../domain/usecases/risk_assessment_advisor.dart';
 import '../providers/scan_controller.dart';
+import '../widgets/assessment_widgets.dart';
 import '../widgets/red_flag_tile.dart';
 
-/// Responsive detailed report showing the risk gauge, verdict, and red flag breakdown.
+/// Responsive interactive assessment report displaying warning risk level,
+/// clear explanation, score factor breakdown, highlighted message phrases,
+/// checkable safety recommendations, and detailed red flag cards.
 class ScanResultScreen extends StatelessWidget {
   const ScanResultScreen({
     super.key,
@@ -60,7 +65,7 @@ class ScanResultScreen extends StatelessWidget {
 
     if (result == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Scan Report')),
+        appBar: AppBar(title: const Text('Risk Assessment')),
         body: AppEmptyState(
           icon: Icons.search_off_rounded,
           title: 'Scan not found',
@@ -74,10 +79,7 @@ class ScanResultScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final riskColor = RiskScoreHelper.colorOf(context, result.riskLevel);
-    final riskContainer = RiskScoreHelper.containerColorOf(
-      context,
-      result.riskLevel,
-    );
+    final report = RiskAssessmentAdvisor.build(result);
     final useTwoColumns =
         MediaQuery.sizeOf(context).width >= AppBreakpoints.twoColumnForm;
 
@@ -109,31 +111,21 @@ class ScanResultScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        AppCard(
-          color: riskContainer,
-          borderColor: riskColor.withValues(alpha: 0.35),
-          showShadow: false,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                RiskScoreHelper.icon(result.riskLevel),
-                color: riskColor,
-                size: 22,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  RiskScoreHelper.recommendation(result.riskLevel),
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
+        RiskWarningBannerCard(report: report),
+        if (report.doNotShareItems.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          DoNotShareWarningCard(
+            items: report.doNotShareItems,
+            level: result.riskLevel,
           ),
-        ),
+        ],
+        if (report.categoryBreakdown.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          RiskCategoryBreakdownCard(
+            breakdown: report.categoryBreakdown,
+            riskLevel: result.riskLevel,
+          ),
+        ],
         if (result.recruiterEmail != null || result.sourceUrl != null) ...[
           const SizedBox(height: AppSpacing.lg),
           AppCard(
@@ -164,14 +156,23 @@ class ScanResultScreen extends StatelessWidget {
       ],
     );
 
-    final flagsColumn = Column(
+    final detailsColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        InteractiveRecommendationChecklist(
+          recommendations: report.recommendations,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        HighlightedOfferMessageCard(
+          description: result.description,
+          redFlags: result.redFlags,
+        ),
+        const SizedBox(height: AppSpacing.xl),
         AppSectionHeader(
           title: 'Detected Red Flags (${result.redFlags.length})',
           subtitle: result.redFlags.isEmpty
               ? 'Clean scan result'
-              : 'Signals contributing to the risk score',
+              : 'Each signal shows its risk impact and safety tip',
         ),
         const SizedBox(height: AppSpacing.md),
         if (result.redFlags.isEmpty)
@@ -195,12 +196,37 @@ class ScanResultScreen extends StatelessWidget {
             if (i != result.redFlags.length - 1)
               const SizedBox(height: AppSpacing.md),
           ],
+        const SizedBox(height: AppSpacing.xl),
+        Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.sm,
+          children: [
+            FilledButton.icon(
+              onPressed: () => context.go(AppRoutes.scan),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+              ),
+              icon: const Icon(Icons.document_scanner_rounded, size: 18),
+              label: const Text('Scan Another Offer'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.go(AppRoutes.guide),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+              ),
+              icon: const Icon(Icons.menu_book_rounded, size: 18),
+              label: const Text('Safety Guide'),
+            ),
+          ],
+        ),
       ],
     );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan Report'),
+        title: const Text('Risk Assessment'),
         actions: [
           IconButton(
             tooltip: 'Delete scan',
@@ -219,7 +245,7 @@ class ScanResultScreen extends StatelessWidget {
                     children: [
                       Expanded(flex: 4, child: summaryColumn),
                       const SizedBox(width: AppSpacing.xl),
-                      Expanded(flex: 5, child: flagsColumn),
+                      Expanded(flex: 5, child: detailsColumn),
                     ],
                   )
                 : Column(
@@ -227,7 +253,7 @@ class ScanResultScreen extends StatelessWidget {
                     children: [
                       summaryColumn,
                       const SizedBox(height: AppSpacing.xxl),
-                      flagsColumn,
+                      detailsColumn,
                     ],
                   ),
           ),
