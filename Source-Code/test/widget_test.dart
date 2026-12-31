@@ -33,7 +33,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('JOBSHIELD OBJECTIVE'), findsOneWidget);
-      expect(find.text('1 / 4'), findsOneWidget);
+      expect(find.text('1 / 5'), findsOneWidget);
 
       await tester.tap(find.text('Remote Work'));
       await tester.pumpAndSettle();
@@ -41,7 +41,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('SMART DETECTION'), findsOneWidget);
-      expect(find.text('2 / 4'), findsOneWidget);
+      expect(find.text('2 / 5'), findsOneWidget);
 
       await tester.tap(find.text('Safe Offer'));
       await tester.pumpAndSettle();
@@ -49,12 +49,17 @@ void main() {
 
       await tester.tap(find.text('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('1 / 4'), findsOneWidget);
+      expect(find.text('1 / 5'), findsOneWidget);
 
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       expect(locator.settingsController.hasCompletedOnboarding, isTrue);
+      expect(locator.settingsController.hasSkippedOnboarding, isTrue);
+      expect(
+        locator.settingsController.onboardingGoals,
+        containsAll(['Internships', 'Remote Work']),
+      );
       expect(find.text('Welcome back'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
     },

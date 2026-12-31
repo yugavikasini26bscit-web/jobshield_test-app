@@ -262,7 +262,11 @@ class SettingsScreen extends StatelessWidget {
                       style: textTheme.titleSmall,
                     ),
                     subtitle: Text(
-                      'View the animated splash screen and guide again',
+                      settings.hasCompletedOnboarding
+                          ? settings.hasSkippedOnboarding
+                              ? 'Skipped previously · Tap to view the full guide'
+                              : 'Completed · View the animated intro & guide again'
+                          : 'View the animated splash screen and guide again',
                       style: textTheme.bodySmall,
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
