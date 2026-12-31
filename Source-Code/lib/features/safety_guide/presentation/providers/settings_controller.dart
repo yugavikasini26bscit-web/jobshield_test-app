@@ -16,6 +16,7 @@ class SettingsController extends ChangeNotifier {
   List<String> _onboardingGoals = const ['Internships'];
   Set<String> _completedSafetyTipIds = {};
   Set<String> _completedLessonIds = {};
+  Map<String, int> _quizBestScores = {};
 
   ThemeMode get themeMode => _themeMode;
   bool get strictDetection => _strictDetection;
@@ -34,6 +35,22 @@ class SettingsController extends ChangeNotifier {
 
   int get completedSafetyTipCount => _completedSafetyTipIds.length;
   int get completedLessonCount => _completedLessonIds.length;
+
+  int? bestQuizScoreFor(String difficultyKey) => _quizBestScores[difficultyKey];
+
+  /// Saves [score] for [difficultyKey] if it beats the stored best score.
+  /// Returns `true` when a new high score is recorded.
+  Future<bool> recordQuizScore(String difficultyKey, int score) async {
+    final previous = _quizBestScores[difficultyKey];
+    if (previous != null && score <= previous) return false;
+    final updated = Map<String, int>.from(_quizBestScores);
+    updated[difficultyKey] = score;
+    _quizBestScores = updated;
+    notifyListeners();
+    final encoded = updated.entries.map((e) => '${e.key}:${e.value}').toList();
+    await _prefs.setStringList(StorageKeys.quizBestScores, encoded);
+    return true;
+  }
 
   int completedLessonsIn(Iterable<String> lessonIds) =>
       lessonIds.where(_completedLessonIds.contains).length;
@@ -70,6 +87,18 @@ class SettingsController extends ChangeNotifier {
     final storedLessons = _prefs.getStringList(StorageKeys.completedLessons);
     if (storedLessons != null) {
       _completedLessonIds = storedLessons.toSet();
+    }
+    final storedScores = _prefs.getStringList(StorageKeys.quizBestScores);
+    if (storedScores != null) {
+      final parsed = <String, int>{};
+      for (final entry in storedScores) {
+        final parts = entry.split(':');
+        if (parts.length == 2) {
+          final value = int.tryParse(parts[1]);
+          if (value != null) parsed[parts[0]] = value;
+        }
+      }
+      _quizBestScores = parsed;
     }
     notifyListeners();
   }

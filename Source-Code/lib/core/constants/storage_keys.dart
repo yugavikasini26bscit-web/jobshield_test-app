@@ -9,6 +9,7 @@ abstract final class StorageKeys {
   static const String completedSafetyTips =
       'jobshield_completed_safety_tips_v1';
   static const String completedLessons = 'jobshield_completed_lessons_v1';
+  static const String quizBestScores = 'jobshield_quiz_best_scores_v1';
   static const String authAccounts = 'jobshield_auth_accounts_v1';
   static const String authCurrentUser = 'jobshield_auth_current_user_v1';
 }

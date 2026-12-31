@@ -6,6 +6,7 @@ import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_controller.dart';
 import '../../features/safety_guide/data/repositories/learning_modules_repository.dart';
 import '../../features/safety_guide/data/repositories/legal_awareness_repository.dart';
+import '../../features/safety_guide/data/repositories/quiz_repository.dart';
 import '../../features/safety_guide/data/repositories/safety_guide_repository.dart';
 import '../../features/safety_guide/presentation/providers/settings_controller.dart';
 import '../../features/scanner/data/datasources/local_scan_datasource.dart';
@@ -24,6 +25,7 @@ class ServiceLocator {
     required this.safetyGuideRepository,
     required this.learningModulesRepository,
     required this.legalAwarenessRepository,
+    required this.quizRepository,
     required this.authController,
     required this.scanController,
     required this.settingsController,
@@ -34,6 +36,7 @@ class ServiceLocator {
   final SafetyGuideRepository safetyGuideRepository;
   final LearningModulesRepository learningModulesRepository;
   final LegalAwarenessRepository legalAwarenessRepository;
+  final QuizRepository quizRepository;
   final AuthController authController;
   final ScanController scanController;
   final SettingsController settingsController;
@@ -49,6 +52,7 @@ class ServiceLocator {
     const safetyGuideRepository = SafetyGuideRepository();
     const learningModulesRepository = LearningModulesRepository();
     const legalAwarenessRepository = LegalAwarenessRepository();
+    const quizRepository = QuizRepository();
 
     final authController = AuthController(repository: authRepository);
     final scanController = ScanController(
@@ -70,6 +74,7 @@ class ServiceLocator {
       safetyGuideRepository: safetyGuideRepository,
       learningModulesRepository: learningModulesRepository,
       legalAwarenessRepository: legalAwarenessRepository,
+      quizRepository: quizRepository,
       authController: authController,
       scanController: scanController,
       settingsController: settingsController,
