@@ -1,0 +1,55 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/scanner/domain/entities/job_scan_result.dart';
+import '../theme/app_typography.dart';
+import '../utils/risk_score_helper.dart';
+
+/// Compact semantic pill badge displaying a scan's [RiskLevel].
+class AppRiskBadge extends StatelessWidget {
+  const AppRiskBadge({
+    super.key,
+    required this.level,
+    this.compact = false,
+  });
+
+  final RiskLevel level;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final fg = RiskScoreHelper.color(level);
+    final bg = RiskScoreHelper.containerColor(level, brightness);
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? AppSpacing.sm + 2 : AppSpacing.md,
+        vertical: compact ? 3 : 5,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            RiskScoreHelper.icon(level),
+            size: compact ? 13 : 15,
+            color: fg,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            RiskScoreHelper.label(level),
+            style: TextStyle(
+              color: fg,
+              fontSize: compact ? 11.5 : 12.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

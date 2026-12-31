@@ -1,0 +1,11 @@
+/// Typed route names and paths for GoRouter navigation.
+abstract final class AppRoutes {
+  static const String home = '/';
+  static const String scan = '/scan';
+  static const String scanResult = '/scan/result/:id';
+  static const String history = '/history';
+  static const String guide = '/guide';
+  static const String settings = '/settings';
+
+  static String scanResultPath(String id) => '/scan/result/$id';
+}

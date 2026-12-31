@@ -1,0 +1,6 @@
+/// Keys used for offline persistence via SharedPreferences.
+abstract final class StorageKeys {
+  static const String scanHistory = 'jobshield_scan_history_v1';
+  static const String themeMode = 'jobshield_theme_mode_v1';
+  static const String strictDetection = 'jobshield_strict_detection_v1';
+}
