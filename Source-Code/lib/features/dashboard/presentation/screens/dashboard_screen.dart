@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
 import '../../../../core/widgets/job_shield_logo.dart';
 import '../../../../core/widgets/stat_metric_tile.dart';
+import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../safety_guide/presentation/providers/settings_controller.dart';
 import '../../../scanner/presentation/providers/scan_controller.dart';
 import '../../../scanner/presentation/widgets/scan_history_card.dart';
@@ -23,6 +24,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scanController = context.watch<ScanController>();
     final settings = context.watch<SettingsController>();
+    final user = context.watch<AuthController>().currentUser;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
@@ -40,7 +42,10 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm + 2),
               Text(AppConstants.appName, style: textTheme.titleLarge),
             ] else
-              Text('Security Overview', style: textTheme.titleLarge),
+              Text(
+                user != null ? 'Welcome, ${user.firstName}' : 'Security Overview',
+                style: textTheme.titleLarge,
+              ),
           ],
         ),
         actions: [

@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/presentation/providers/auth_controller.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
@@ -13,10 +16,18 @@ import '../../features/scanner/presentation/screens/scan_result_screen.dart';
 import '../widgets/app_shell_scaffold.dart';
 import 'app_routes.dart';
 
-/// Builds the application's [GoRouter] with smooth transitions and stateful tab navigation.
+/// Builds the application's [GoRouter] with smooth transitions, auth guards,
+/// and stateful bottom/rail tab navigation.
 abstract final class AppRouter {
   static final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>(debugLabel: 'root');
+
+  static const Set<String> _publicRoutes = {
+    AppRoutes.splash,
+    AppRoutes.onboarding,
+    AppRoutes.login,
+    AppRoutes.register,
+  };
 
   static CustomTransitionPage<void> _fadeSlidePage({
     required GoRouterState state,
@@ -47,12 +58,32 @@ abstract final class AppRouter {
   }
 
   static GoRouter createRouter({
+    required AuthController authController,
     String initialLocation = AppRoutes.splash,
     Duration splashDelay = const Duration(milliseconds: 2400),
+    bool enforceAuthGuard = true,
   }) {
     return GoRouter(
       navigatorKey: rootNavigatorKey,
       initialLocation: initialLocation,
+      refreshListenable: authController,
+      redirect: enforceAuthGuard
+          ? (context, state) {
+              final location = state.matchedLocation;
+              final isAuthenticated = authController.isAuthenticated;
+              final isPublic = _publicRoutes.contains(location);
+
+              if (!isAuthenticated && !isPublic) {
+                return AppRoutes.login;
+              }
+              if (isAuthenticated &&
+                  (location == AppRoutes.login ||
+                      location == AppRoutes.register)) {
+                return AppRoutes.home;
+              }
+              return null;
+            }
+          : null,
       routes: [
         GoRoute(
           path: AppRoutes.splash,
@@ -66,6 +97,20 @@ abstract final class AppRouter {
           pageBuilder: (context, state) => _fadeSlidePage(
             state: state,
             child: const OnboardingScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.login,
+          pageBuilder: (context, state) => _fadeSlidePage(
+            state: state,
+            child: const LoginScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.register,
+          pageBuilder: (context, state) => _fadeSlidePage(
+            state: state,
+            child: const RegisterScreen(),
           ),
         ),
         StatefulShellRoute.indexedStack(

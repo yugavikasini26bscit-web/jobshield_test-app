@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/job_shield_logo.dart';
+import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../safety_guide/presentation/providers/settings_controller.dart';
 
 /// Animated branded splash screen showcasing the JobShield logo and tagline
@@ -112,7 +113,14 @@ class _SplashScreenState extends State<SplashScreen>
     final hasCompleted = context
         .read<SettingsController>()
         .hasCompletedOnboarding;
-    context.go(hasCompleted ? AppRoutes.home : AppRoutes.onboarding);
+    final isAuthenticated = context.read<AuthController>().isAuthenticated;
+    if (!hasCompleted) {
+      context.go(AppRoutes.onboarding);
+    } else if (!isAuthenticated) {
+      context.go(AppRoutes.login);
+    } else {
+      context.go(AppRoutes.home);
+    }
   }
 
   @override

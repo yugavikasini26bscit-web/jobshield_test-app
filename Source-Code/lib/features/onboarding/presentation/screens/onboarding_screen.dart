@@ -8,6 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_primary_button.dart';
 import '../../../../core/widgets/job_shield_logo.dart';
+import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../safety_guide/presentation/providers/settings_controller.dart';
 
 class _OnboardingSlideData {
@@ -47,7 +48,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _finishOnboarding() async {
     await context.read<SettingsController>().completeOnboarding();
     if (!mounted) return;
-    context.go(AppRoutes.home);
+    final isAuthenticated = context.read<AuthController>().isAuthenticated;
+    context.go(isAuthenticated ? AppRoutes.home : AppRoutes.login);
   }
 
   void _nextSlide(int total) {

@@ -7,22 +7,25 @@ import 'core/di/service_locator.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/providers/auth_controller.dart';
 import 'features/safety_guide/data/repositories/safety_guide_repository.dart';
 import 'features/safety_guide/presentation/providers/settings_controller.dart';
 import 'features/scanner/presentation/providers/scan_controller.dart';
 
-/// Root widget configuring dependency providers, theming, and GoRouter navigation.
+/// Root widget configuring dependency providers, theming, and guarded GoRouter navigation.
 class JobShieldApp extends StatefulWidget {
   const JobShieldApp({
     super.key,
     required this.serviceLocator,
     this.initialLocation = AppRoutes.splash,
     this.splashDelay = const Duration(milliseconds: 2400),
+    this.enforceAuthGuard = true,
   });
 
   final ServiceLocator serviceLocator;
   final String initialLocation;
   final Duration splashDelay;
+  final bool enforceAuthGuard;
 
   @override
   State<JobShieldApp> createState() => _JobShieldAppState();
@@ -30,8 +33,10 @@ class JobShieldApp extends StatefulWidget {
 
 class _JobShieldAppState extends State<JobShieldApp> {
   late final GoRouter _router = AppRouter.createRouter(
+    authController: widget.serviceLocator.authController,
     initialLocation: widget.initialLocation,
     splashDelay: widget.splashDelay,
+    enforceAuthGuard: widget.enforceAuthGuard,
   );
 
   @override
@@ -48,6 +53,9 @@ class _JobShieldAppState extends State<JobShieldApp> {
       providers: [
         Provider<SafetyGuideRepository>.value(
           value: locator.safetyGuideRepository,
+        ),
+        ChangeNotifierProvider<AuthController>.value(
+          value: locator.authController,
         ),
         ChangeNotifierProvider<ScanController>.value(
           value: locator.scanController,

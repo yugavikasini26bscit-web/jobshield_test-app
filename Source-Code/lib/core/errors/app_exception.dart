@@ -18,3 +18,8 @@ class StorageException extends AppException {
 class ValidationException extends AppException {
   const ValidationException(super.message);
 }
+
+/// Thrown when local authentication or registration fails.
+class AuthException extends AppException {
+  const AuthException(super.message, {super.cause});
+}

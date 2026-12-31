@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-    'Splash renders JobShield logo/tagline and auto-navigates to onboarding',
+    'Splash auto-navigates to onboarding and then login when signed out',
     (tester) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -33,13 +33,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('INSTANT SCANNING'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
-
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       expect(locator.settingsController.hasCompletedOnboarding, isTrue);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
     },
   );
 
@@ -58,6 +57,7 @@ void main() {
       JobShieldApp(
         serviceLocator: locator,
         initialLocation: AppRoutes.home,
+        enforceAuthGuard: false,
       ),
     );
     await tester.pumpAndSettle();
@@ -89,6 +89,7 @@ void main() {
         JobShieldApp(
           serviceLocator: locator,
           initialLocation: AppRoutes.home,
+          enforceAuthGuard: false,
         ),
       );
       await tester.pumpAndSettle();

@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
 import '../../../../core/widgets/job_shield_logo.dart';
+import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../scanner/presentation/providers/scan_controller.dart';
 import '../providers/settings_controller.dart';
 
@@ -21,6 +22,8 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
     final scans = context.watch<ScanController>();
+    final auth = context.watch<AuthController>();
+    final user = auth.currentUser;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
@@ -34,6 +37,81 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (user != null) ...[
+                  const AppSectionHeader(title: 'Account'),
+                  const SizedBox(height: AppSpacing.md),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: colors.primaryContainer,
+                          child: Text(
+                            user.initials,
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(user.fullName, style: textTheme.titleSmall),
+                              const SizedBox(height: 2),
+                              Text(user.email, style: textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: const Text('Sign out?'),
+                                content: const Text(
+                                  'You will need your email and password to sign back in.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop(false),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop(true),
+                                    child: const Text('Sign out'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed == true && context.mounted) {
+                              await auth.logout();
+                              if (context.mounted) context.go(AppRoutes.login);
+                            }
+                          },
+                          icon: Icon(
+                            Icons.logout_rounded,
+                            size: 18,
+                            color: tokens.highRiskColor,
+                          ),
+                          label: Text(
+                            'Sign out',
+                            style: TextStyle(
+                              color: tokens.highRiskColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                ],
                 const AppSectionHeader(
                   title: 'Appearance',
                   subtitle: 'Applies consistently across every screen',
