@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_responsive.dart';
 import '../../data/repositories/safety_guide_repository.dart';
 import '../../domain/entities/safety_tip.dart';
+import '../providers/settings_controller.dart';
 
 /// Responsive safety guide presenting practical checklists against job scams.
 class SafetyGuideScreen extends StatelessWidget {
@@ -17,10 +18,12 @@ class SafetyGuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repository = context.read<SafetyGuideRepository>();
+    final settings = context.watch<SettingsController>();
     final tips = repository.getTips();
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isWide = AppBreakpoints.isWide(context);
+    final completedCount = settings.completedSafetyTipCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -63,11 +66,23 @@ class SafetyGuideScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
-                        child: Text(
-                          'If an offer asks for money, OTPs, or instant off-platform hiring, pause and verify directly with the company.',
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'If an offer asks for money, OTPs, or instant off-platform hiring, pause and verify directly with the company.',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '$completedCount of ${tips.length} modules marked learned',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: colors.secondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -89,6 +104,11 @@ class SafetyGuideScreen extends StatelessWidget {
                               child: _SafetyTipCard(
                                 tip: tip,
                                 alwaysExpanded: true,
+                                isCompleted: settings.isSafetyTipCompleted(
+                                  tip.id,
+                                ),
+                                onToggleCompleted: () =>
+                                    settings.toggleSafetyTipCompleted(tip.id),
                               ),
                             ),
                         ],
@@ -100,6 +120,9 @@ class SafetyGuideScreen extends StatelessWidget {
                     _SafetyTipCard(
                       tip: tips[i],
                       initiallyExpanded: i == 0,
+                      isCompleted: settings.isSafetyTipCompleted(tips[i].id),
+                      onToggleCompleted: () =>
+                          settings.toggleSafetyTipCompleted(tips[i].id),
                     ),
                     if (i != tips.length - 1)
                       const SizedBox(height: AppSpacing.md),
@@ -116,11 +139,15 @@ class SafetyGuideScreen extends StatelessWidget {
 class _SafetyTipCard extends StatelessWidget {
   const _SafetyTipCard({
     required this.tip,
+    required this.isCompleted,
+    required this.onToggleCompleted,
     this.initiallyExpanded = false,
     this.alwaysExpanded = false,
   });
 
   final SafetyTip tip;
+  final bool isCompleted;
+  final VoidCallback onToggleCompleted;
   final bool initiallyExpanded;
   final bool alwaysExpanded;
 
@@ -136,6 +163,7 @@ class _SafetyTipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
 
     final checklistWidgets = [
       Text(
@@ -161,6 +189,23 @@ class _SafetyTipCard extends StatelessWidget {
             ],
           ),
         ),
+      const SizedBox(height: AppSpacing.xs),
+      Align(
+        alignment: Alignment.centerRight,
+        child: FilterChip(
+          avatar: Icon(
+            isCompleted
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            size: 16,
+            color: isCompleted ? tokens.safeColor : colors.onSurfaceVariant,
+          ),
+          label: Text(isCompleted ? 'Learned' : 'Mark as learned'),
+          selected: isCompleted,
+          showCheckmark: false,
+          onSelected: (_) => onToggleCompleted(),
+        ),
+      ),
     ];
 
     final badge = Container(

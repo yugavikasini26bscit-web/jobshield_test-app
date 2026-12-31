@@ -32,13 +32,26 @@ class ScanController extends ChangeNotifier {
   int get totalScans => _history.length;
   int get safeCount =>
       _history.where((item) => item.riskLevel == RiskLevel.low).length;
+  int get cautionCount =>
+      _history.where((item) => item.riskLevel == RiskLevel.medium).length;
   int get flaggedCount =>
       _history.where((item) => item.riskLevel != RiskLevel.low).length;
 
   int get highRiskCount =>
       _history.where((item) => item.riskLevel == RiskLevel.high).length;
 
-  List<JobScanResult> get recentScans => _history.take(3).toList();
+  int get totalRedFlags =>
+      _history.fold(0, (sum, item) => sum + item.redFlags.length);
+
+  double get averageRiskScore {
+    if (_history.isEmpty) return 0;
+    final total = _history.fold<int>(0, (sum, item) => sum + item.riskScore);
+    return total / _history.length;
+  }
+
+  double get safeRate => _history.isEmpty ? 1.0 : safeCount / _history.length;
+
+  List<JobScanResult> get recentScans => _history.take(4).toList();
 
   JobScanResult? findById(String id) {
     for (final item in _history) {
