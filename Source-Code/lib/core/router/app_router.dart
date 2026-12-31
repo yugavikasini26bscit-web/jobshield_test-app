@@ -10,6 +10,7 @@ import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/safety_guide/presentation/screens/learning_modules_screen.dart';
 import '../../features/safety_guide/presentation/screens/legal_awareness_screen.dart';
 import '../../features/safety_guide/presentation/screens/module_detail_screen.dart';
+import '../../features/safety_guide/presentation/screens/quiz_screen.dart';
 import '../../features/safety_guide/presentation/screens/safety_guide_screen.dart';
 import '../../features/safety_guide/presentation/screens/settings_screen.dart';
 import '../../features/scanner/domain/entities/job_scan_result.dart';
@@ -206,6 +207,14 @@ abstract final class AppRouter {
               child: ModuleDetailScreen(moduleId: id),
             );
           },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.quiz,
+          pageBuilder: (context, state) => _fadeSlidePage(
+            state: state,
+            child: const QuizScreen(),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
