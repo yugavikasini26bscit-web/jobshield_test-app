@@ -219,6 +219,15 @@ class ScanResultScreen extends StatelessWidget {
               icon: const Icon(Icons.menu_book_rounded, size: 18),
               label: const Text('Safety Guide'),
             ),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.legalAwareness),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+              ),
+              icon: const Icon(Icons.balance_rounded, size: 18),
+              label: const Text('Legal Help & Report'),
+            ),
           ],
         ),
       ],

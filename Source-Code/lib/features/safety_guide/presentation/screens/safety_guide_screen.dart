@@ -88,6 +88,50 @@ class SafetyGuideScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  onTap: () => context.push(AppRoutes.legalAwareness),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  borderColor: colors.primary.withValues(alpha: 0.25),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.balance_rounded,
+                          color: colors.primary,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Legal Awareness & Reporting (India)',
+                              style: textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'BNS 2023, IT Act 2000, Helpline 1930 & cybercrime.gov.in steps',
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 if (isWide)
                   LayoutBuilder(
