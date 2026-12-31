@@ -4,6 +4,7 @@ import '../../features/auth/data/datasources/local_auth_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_controller.dart';
+import '../../features/safety_guide/data/repositories/global_search_repository.dart';
 import '../../features/safety_guide/data/repositories/learning_modules_repository.dart';
 import '../../features/safety_guide/data/repositories/legal_awareness_repository.dart';
 import '../../features/safety_guide/data/repositories/quiz_repository.dart';
@@ -26,6 +27,7 @@ class ServiceLocator {
     required this.learningModulesRepository,
     required this.legalAwarenessRepository,
     required this.quizRepository,
+    required this.globalSearchRepository,
     required this.authController,
     required this.scanController,
     required this.settingsController,
@@ -37,6 +39,7 @@ class ServiceLocator {
   final LearningModulesRepository learningModulesRepository;
   final LegalAwarenessRepository legalAwarenessRepository;
   final QuizRepository quizRepository;
+  final GlobalSearchRepository globalSearchRepository;
   final AuthController authController;
   final ScanController scanController;
   final SettingsController settingsController;
@@ -53,6 +56,10 @@ class ServiceLocator {
     const learningModulesRepository = LearningModulesRepository();
     const legalAwarenessRepository = LegalAwarenessRepository();
     const quizRepository = QuizRepository();
+    final globalSearchRepository = GlobalSearchRepository(
+      learningRepository: learningModulesRepository,
+      legalRepository: legalAwarenessRepository,
+    );
 
     final authController = AuthController(repository: authRepository);
     final scanController = ScanController(
@@ -75,6 +82,7 @@ class ServiceLocator {
       learningModulesRepository: learningModulesRepository,
       legalAwarenessRepository: legalAwarenessRepository,
       quizRepository: quizRepository,
+      globalSearchRepository: globalSearchRepository,
       authController: authController,
       scanController: scanController,
       settingsController: settingsController,

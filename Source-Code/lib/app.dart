@@ -8,6 +8,7 @@ import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/providers/auth_controller.dart';
+import 'features/safety_guide/data/repositories/global_search_repository.dart';
 import 'features/safety_guide/data/repositories/learning_modules_repository.dart';
 import 'features/safety_guide/data/repositories/legal_awareness_repository.dart';
 import 'features/safety_guide/data/repositories/quiz_repository.dart';
@@ -65,6 +66,9 @@ class _JobShieldAppState extends State<JobShieldApp> {
         ),
         Provider<QuizRepository>.value(
           value: locator.quizRepository,
+        ),
+        Provider<GlobalSearchRepository>.value(
+          value: locator.globalSearchRepository,
         ),
         ChangeNotifierProvider<AuthController>.value(
           value: locator.authController,
