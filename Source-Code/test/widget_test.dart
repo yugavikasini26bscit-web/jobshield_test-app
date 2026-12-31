@@ -1,10 +1,48 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jobshield/app.dart';
+import 'package:jobshield/core/constants/app_constants.dart';
 import 'package:jobshield/core/di/service_locator.dart';
+import 'package:jobshield/core/router/app_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets(
+    'Splash renders JobShield logo/tagline and auto-navigates to onboarding',
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues({});
+      final locator = await ServiceLocator.bootstrap();
+
+      await tester.pumpWidget(
+        JobShieldApp(
+          serviceLocator: locator,
+          splashDelay: const Duration(milliseconds: 800),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text(AppConstants.appName), findsOneWidget);
+      expect(find.text(AppConstants.appTagline), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('INSTANT SCANNING'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+
+      expect(locator.settingsController.hasCompletedOnboarding, isTrue);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    },
+  );
+
   testWidgets('JobShield renders mobile bottom bar and switches tabs', (
     tester,
   ) async {
@@ -16,7 +54,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final locator = await ServiceLocator.bootstrap();
 
-    await tester.pumpWidget(JobShieldApp(serviceLocator: locator));
+    await tester.pumpWidget(
+      JobShieldApp(
+        serviceLocator: locator,
+        initialLocation: AppRoutes.home,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -31,25 +74,31 @@ void main() {
     expect(find.text('Safety Guide'), findsOneWidget);
   });
 
-  testWidgets('JobShield adapts to NavigationRail on wide screens and toggles theme', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1200, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'JobShield adapts to NavigationRail on wide screens and toggles theme',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    SharedPreferences.setMockInitialValues({});
-    final locator = await ServiceLocator.bootstrap();
+      SharedPreferences.setMockInitialValues({});
+      final locator = await ServiceLocator.bootstrap();
 
-    await tester.pumpWidget(JobShieldApp(serviceLocator: locator));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        JobShieldApp(
+          serviceLocator: locator,
+          initialLocation: AppRoutes.home,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.text('Security Overview'), findsOneWidget);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.text('Security Overview'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Switch to dark theme'));
-    await tester.pumpAndSettle();
-    expect(locator.settingsController.themeMode, ThemeMode.dark);
-  });
+      await tester.tap(find.byTooltip('Switch to dark theme'));
+      await tester.pumpAndSettle();
+      expect(locator.settingsController.themeMode, ThemeMode.dark);
+    },
+  );
 }

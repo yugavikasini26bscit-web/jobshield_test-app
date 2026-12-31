@@ -9,6 +9,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
+import '../../../../core/widgets/job_shield_logo.dart';
 import '../../../../core/widgets/stat_metric_tile.dart';
 import '../../../safety_guide/presentation/providers/settings_controller.dart';
 import '../../../scanner/presentation/providers/scan_controller.dart';
@@ -35,19 +36,7 @@ class DashboardScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isWide) ...[
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: tokens.heroGradient),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.shield_rounded,
-                  color: Colors.white,
-                  size: 19,
-                ),
-              ),
+              const JobShieldLogo(size: 34, showShadow: false),
               const SizedBox(width: AppSpacing.sm + 2),
               Text(AppConstants.appName, style: textTheme.titleLarge),
             ] else

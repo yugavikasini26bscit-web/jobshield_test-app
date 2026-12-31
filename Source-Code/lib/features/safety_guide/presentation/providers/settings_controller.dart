@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/storage_keys.dart';
 
-/// Persists user preferences such as theme mode and strict detection mode.
+/// Persists user preferences including theme, detection strictness, and onboarding.
 class SettingsController extends ChangeNotifier {
   SettingsController(this._prefs);
 
@@ -11,9 +11,11 @@ class SettingsController extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   bool _strictDetection = true;
+  bool _hasCompletedOnboarding = false;
 
   ThemeMode get themeMode => _themeMode;
   bool get strictDetection => _strictDetection;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
   Future<void> load() async {
     final storedTheme = _prefs.getString(StorageKeys.themeMode);
@@ -22,6 +24,8 @@ class SettingsController extends ChangeNotifier {
       orElse: () => ThemeMode.system,
     );
     _strictDetection = _prefs.getBool(StorageKeys.strictDetection) ?? true;
+    _hasCompletedOnboarding =
+        _prefs.getBool(StorageKeys.onboardingComplete) ?? false;
     notifyListeners();
   }
 
@@ -35,5 +39,18 @@ class SettingsController extends ChangeNotifier {
     _strictDetection = enabled;
     notifyListeners();
     await _prefs.setBool(StorageKeys.strictDetection, enabled);
+  }
+
+  Future<void> completeOnboarding() async {
+    if (_hasCompletedOnboarding) return;
+    _hasCompletedOnboarding = true;
+    notifyListeners();
+    await _prefs.setBool(StorageKeys.onboardingComplete, true);
+  }
+
+  Future<void> resetOnboarding() async {
+    _hasCompletedOnboarding = false;
+    notifyListeners();
+    await _prefs.setBool(StorageKeys.onboardingComplete, false);
   }
 }

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'core/constants/app_constants.dart';
 import 'core/di/service_locator.dart';
 import 'core/router/app_router.dart';
+import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/safety_guide/data/repositories/safety_guide_repository.dart';
 import 'features/safety_guide/presentation/providers/settings_controller.dart';
@@ -12,16 +13,26 @@ import 'features/scanner/presentation/providers/scan_controller.dart';
 
 /// Root widget configuring dependency providers, theming, and GoRouter navigation.
 class JobShieldApp extends StatefulWidget {
-  const JobShieldApp({super.key, required this.serviceLocator});
+  const JobShieldApp({
+    super.key,
+    required this.serviceLocator,
+    this.initialLocation = AppRoutes.splash,
+    this.splashDelay = const Duration(milliseconds: 2400),
+  });
 
   final ServiceLocator serviceLocator;
+  final String initialLocation;
+  final Duration splashDelay;
 
   @override
   State<JobShieldApp> createState() => _JobShieldAppState();
 }
 
 class _JobShieldAppState extends State<JobShieldApp> {
-  late final GoRouter _router = AppRouter.createRouter();
+  late final GoRouter _router = AppRouter.createRouter(
+    initialLocation: widget.initialLocation,
+    splashDelay: widget.splashDelay,
+  );
 
   @override
   void dispose() {

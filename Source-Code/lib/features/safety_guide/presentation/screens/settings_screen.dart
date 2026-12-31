@@ -1,12 +1,15 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
+import '../../../../core/widgets/job_shield_logo.dart';
 import '../../../scanner/presentation/providers/scan_controller.dart';
 import '../providers/settings_controller.dart';
 
@@ -157,22 +160,48 @@ class SettingsScreen extends StatelessWidget {
                 const AppSectionHeader(title: 'About'),
                 const SizedBox(height: AppSpacing.md),
                 AppCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.xs,
+                    ),
+                    leading: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: tokens.surfaceElevated,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        Icons.play_circle_outline_rounded,
+                        color: colors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    title: Text(
+                      'Replay intro & onboarding',
+                      style: textTheme.titleSmall,
+                    ),
+                    subtitle: Text(
+                      'View the animated splash screen and guide again',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () async {
+                      await settings.resetOnboarding();
+                      if (context.mounted) {
+                        context.go(AppRoutes.splash);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Row(
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: tokens.heroGradient),
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: const Icon(
-                          Icons.shield_rounded,
-                          color: Colors.white,
-                          size: 23,
-                        ),
-                      ),
+                      const JobShieldLogo(size: 46, showShadow: false),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(

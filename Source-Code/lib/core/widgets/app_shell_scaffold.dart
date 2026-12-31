@@ -8,6 +8,7 @@ import '../router/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'app_responsive.dart';
+import 'job_shield_logo.dart';
 
 /// Adaptive app shell switching between [NavigationBar] (mobile) and
 /// [NavigationRail] (tablet/desktop/web).
@@ -98,23 +99,7 @@ class AppShellScaffold extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: context.tokens.heroGradient,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.shield_rounded,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                    ),
+                    const JobShieldLogo(size: 40, showShadow: false),
                     if (isExpanded) ...[
                       const SizedBox(width: AppSpacing.md),
                       Column(

@@ -1,5 +1,7 @@
 /// Typed route names and paths for GoRouter navigation.
 abstract final class AppRoutes {
+  static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
   static const String home = '/';
   static const String scan = '/scan';
   static const String scanResult = '/scan/result/:id';
