@@ -98,6 +98,11 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Search lessons, laws & indicators',
+            onPressed: () => context.push(AppRoutes.search),
+            icon: const Icon(Icons.search_rounded),
+          ),
           if (!isWide) ...[
             IconButton(
               tooltip: isDark

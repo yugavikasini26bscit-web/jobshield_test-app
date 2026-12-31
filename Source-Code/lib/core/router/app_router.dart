@@ -7,6 +7,7 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
+import '../../features/safety_guide/presentation/screens/global_search_screen.dart';
 import '../../features/safety_guide/presentation/screens/learning_modules_screen.dart';
 import '../../features/safety_guide/presentation/screens/learning_progress_screen.dart';
 import '../../features/safety_guide/presentation/screens/legal_awareness_screen.dart';
@@ -224,6 +225,17 @@ abstract final class AppRouter {
             state: state,
             child: const LearningProgressScreen(),
           ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: AppRoutes.search,
+          pageBuilder: (context, state) {
+            final q = state.uri.queryParameters['q'] ?? '';
+            return _fadeSlidePage(
+              state: state,
+              child: GlobalSearchScreen(initialQuery: q),
+            );
+          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,

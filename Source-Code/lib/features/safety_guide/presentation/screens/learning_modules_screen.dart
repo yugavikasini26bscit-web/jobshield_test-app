@@ -145,6 +145,11 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
       appBar: AppBar(
         title: const Text('Learning Modules'),
         actions: [
+          IconButton(
+            tooltip: 'Search',
+            onPressed: () => context.push(AppRoutes.search),
+            icon: const Icon(Icons.search_rounded),
+          ),
           TextButton.icon(
             onPressed: () => context.push(AppRoutes.progress),
             icon: const Icon(Icons.emoji_events_outlined, size: 18),
