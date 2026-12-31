@@ -8,6 +8,7 @@ import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/providers/auth_controller.dart';
+import 'features/safety_guide/data/repositories/legal_awareness_repository.dart';
 import 'features/safety_guide/data/repositories/safety_guide_repository.dart';
 import 'features/safety_guide/presentation/providers/settings_controller.dart';
 import 'features/scanner/presentation/providers/scan_controller.dart';
@@ -53,6 +54,9 @@ class _JobShieldAppState extends State<JobShieldApp> {
       providers: [
         Provider<SafetyGuideRepository>.value(
           value: locator.safetyGuideRepository,
+        ),
+        Provider<LegalAwarenessRepository>.value(
+          value: locator.legalAwarenessRepository,
         ),
         ChangeNotifierProvider<AuthController>.value(
           value: locator.authController,

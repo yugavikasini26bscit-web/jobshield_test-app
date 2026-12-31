@@ -4,6 +4,7 @@ import '../../features/auth/data/datasources/local_auth_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_controller.dart';
+import '../../features/safety_guide/data/repositories/legal_awareness_repository.dart';
 import '../../features/safety_guide/data/repositories/safety_guide_repository.dart';
 import '../../features/safety_guide/presentation/providers/settings_controller.dart';
 import '../../features/scanner/data/datasources/local_scan_datasource.dart';
@@ -20,6 +21,7 @@ class ServiceLocator {
     required this.authRepository,
     required this.scanRepository,
     required this.safetyGuideRepository,
+    required this.legalAwarenessRepository,
     required this.authController,
     required this.scanController,
     required this.settingsController,
@@ -28,6 +30,7 @@ class ServiceLocator {
   final AuthRepository authRepository;
   final ScanRepository scanRepository;
   final SafetyGuideRepository safetyGuideRepository;
+  final LegalAwarenessRepository legalAwarenessRepository;
   final AuthController authController;
   final ScanController scanController;
   final SettingsController settingsController;
@@ -41,6 +44,7 @@ class ServiceLocator {
       localDataSource: LocalScanDataSource(prefs),
     );
     const safetyGuideRepository = SafetyGuideRepository();
+    const legalAwarenessRepository = LegalAwarenessRepository();
 
     final authController = AuthController(repository: authRepository);
     final scanController = ScanController(
@@ -60,6 +64,7 @@ class ServiceLocator {
       authRepository: authRepository,
       scanRepository: scanRepository,
       safetyGuideRepository: safetyGuideRepository,
+      legalAwarenessRepository: legalAwarenessRepository,
       authController: authController,
       scanController: scanController,
       settingsController: settingsController,
