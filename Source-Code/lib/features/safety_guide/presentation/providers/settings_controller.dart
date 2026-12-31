@@ -15,6 +15,7 @@ class SettingsController extends ChangeNotifier {
   bool _hasSkippedOnboarding = false;
   List<String> _onboardingGoals = const ['Internships'];
   Set<String> _completedSafetyTipIds = {};
+  Set<String> _completedLessonIds = {};
 
   ThemeMode get themeMode => _themeMode;
   bool get strictDetection => _strictDetection;
@@ -23,11 +24,24 @@ class SettingsController extends ChangeNotifier {
   List<String> get onboardingGoals => List.unmodifiable(_onboardingGoals);
   Set<String> get completedSafetyTipIds =>
       Set.unmodifiable(_completedSafetyTipIds);
+  Set<String> get completedLessonIds => Set.unmodifiable(_completedLessonIds);
 
   bool isSafetyTipCompleted(String tipId) =>
       _completedSafetyTipIds.contains(tipId);
 
+  bool isLessonCompleted(String lessonId) =>
+      _completedLessonIds.contains(lessonId);
+
   int get completedSafetyTipCount => _completedSafetyTipIds.length;
+  int get completedLessonCount => _completedLessonIds.length;
+
+  int completedLessonsIn(Iterable<String> lessonIds) =>
+      lessonIds.where(_completedLessonIds.contains).length;
+
+  double lessonProgressFor(List<String> lessonIds) {
+    if (lessonIds.isEmpty) return 0;
+    return (completedLessonsIn(lessonIds) / lessonIds.length).clamp(0.0, 1.0);
+  }
 
   double safetyLearningProgress(int totalTips) {
     if (totalTips <= 0) return 0;
@@ -53,6 +67,10 @@ class SettingsController extends ChangeNotifier {
     if (storedTips != null) {
       _completedSafetyTipIds = storedTips.toSet();
     }
+    final storedLessons = _prefs.getStringList(StorageKeys.completedLessons);
+    if (storedLessons != null) {
+      _completedLessonIds = storedLessons.toSet();
+    }
     notifyListeners();
   }
 
@@ -67,6 +85,48 @@ class SettingsController extends ChangeNotifier {
       StorageKeys.completedSafetyTips,
       _completedSafetyTipIds.toList()..sort(),
     );
+  }
+
+  /// Toggles completion for a single lesson and keeps its parent module's
+  /// completion status synchronized when [moduleId] and [moduleLessonIds] are provided.
+  Future<void> toggleLessonCompleted(
+    String lessonId, {
+    String? moduleId,
+    List<String>? moduleLessonIds,
+  }) async {
+    final updatedLessons = Set<String>.from(_completedLessonIds);
+    if (!updatedLessons.remove(lessonId)) {
+      updatedLessons.add(lessonId);
+    }
+    _completedLessonIds = updatedLessons;
+
+    var moduleUpdated = false;
+    if (moduleId != null &&
+        moduleLessonIds != null &&
+        moduleLessonIds.isNotEmpty) {
+      final allLessonsDone = moduleLessonIds.every(_completedLessonIds.contains);
+      final updatedTips = Set<String>.from(_completedSafetyTipIds);
+      if (allLessonsDone) {
+        moduleUpdated = updatedTips.add(moduleId);
+      } else {
+        moduleUpdated = updatedTips.remove(moduleId);
+      }
+      if (moduleUpdated) {
+        _completedSafetyTipIds = updatedTips;
+      }
+    }
+
+    notifyListeners();
+    await _prefs.setStringList(
+      StorageKeys.completedLessons,
+      _completedLessonIds.toList()..sort(),
+    );
+    if (moduleUpdated) {
+      await _prefs.setStringList(
+        StorageKeys.completedSafetyTips,
+        _completedSafetyTipIds.toList()..sort(),
+      );
+    }
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
