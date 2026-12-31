@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// Friendly placeholder displayed when a list or search result is empty.
+/// Polished empty/not-found placeholder with soft halo icon container.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
@@ -34,28 +35,30 @@ class AppEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
-                color: colors.primaryContainer.withValues(alpha: 0.55),
+                color: context.tokens.surfaceElevated,
                 shape: BoxShape.circle,
+                border: Border.all(color: context.tokens.borderColor),
               ),
-              child: Icon(icon, size: 34, color: colors.primary),
+              child: Icon(icon, size: 36, color: colors.primary),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ),
             if (actionLabel != null && onAction != null) ...[
@@ -63,7 +66,7 @@ class AppEmptyState extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(180, 48),
+                  minimumSize: const Size(200, 48),
                 ),
                 icon: const Icon(Icons.add_moderator_rounded, size: 18),
                 label: Text(actionLabel!),

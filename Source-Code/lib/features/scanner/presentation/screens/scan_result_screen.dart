@@ -8,13 +8,14 @@ import '../../../../core/utils/risk_score_helper.dart';
 import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
 import '../../../../core/widgets/risk_gauge.dart';
 import '../../domain/entities/job_scan_result.dart';
 import '../providers/scan_controller.dart';
 import '../widgets/red_flag_tile.dart';
 
-/// Displays the full risk breakdown and detected red flags for a single scan.
+/// Responsive detailed report showing the risk gauge, verdict, and red flag breakdown.
 class ScanResultScreen extends StatelessWidget {
   const ScanResultScreen({
     super.key,
@@ -25,7 +26,10 @@ class ScanResultScreen extends StatelessWidget {
   final String scanId;
   final JobScanResult? initialResult;
 
-  Future<void> _confirmDelete(BuildContext context, JobScanResult result) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    JobScanResult result,
+  ) async {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -67,13 +71,131 @@ class ScanResultScreen extends StatelessWidget {
       );
     }
 
-    final brightness = Theme.of(context).brightness;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final riskColor = RiskScoreHelper.color(result.riskLevel);
-    final riskContainer = RiskScoreHelper.containerColor(
+    final riskColor = RiskScoreHelper.colorOf(context, result.riskLevel);
+    final riskContainer = RiskScoreHelper.containerColorOf(
+      context,
       result.riskLevel,
-      brightness,
+    );
+    final useTwoColumns =
+        MediaQuery.sizeOf(context).width >= AppBreakpoints.twoColumnForm;
+
+    final summaryColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppCard(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            children: [
+              RiskGauge(score: result.riskScore, level: result.riskLevel),
+              const SizedBox(height: AppSpacing.md),
+              AppRiskBadge(level: result.riskLevel),
+              const SizedBox(height: AppSpacing.md + 2),
+              Text(
+                result.jobTitle,
+                textAlign: TextAlign.center,
+                style: textTheme.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${result.companyName} · ${DateFormatter.formatDateTime(result.scannedAt)}',
+                textAlign: TextAlign.center,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AppCard(
+          color: riskContainer,
+          borderColor: riskColor.withValues(alpha: 0.35),
+          showShadow: false,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                RiskScoreHelper.icon(result.riskLevel),
+                color: riskColor,
+                size: 22,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  RiskScoreHelper.recommendation(result.riskLevel),
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (result.recruiterEmail != null || result.sourceUrl != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Submitted Metadata', style: textTheme.titleSmall),
+                const SizedBox(height: AppSpacing.md),
+                if (result.recruiterEmail != null)
+                  _MetaRow(
+                    icon: Icons.alternate_email_rounded,
+                    label: 'Recruiter Email',
+                    value: result.recruiterEmail!,
+                  ),
+                if (result.recruiterEmail != null && result.sourceUrl != null)
+                  const Divider(height: AppSpacing.xl),
+                if (result.sourceUrl != null)
+                  _MetaRow(
+                    icon: Icons.link_rounded,
+                    label: 'Source URL',
+                    value: result.sourceUrl!,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final flagsColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(
+          title: 'Detected Red Flags (${result.redFlags.length})',
+          subtitle: result.redFlags.isEmpty
+              ? 'Clean scan result'
+              : 'Signals contributing to the risk score',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (result.redFlags.isEmpty)
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              children: [
+                Icon(Icons.check_circle_rounded, color: riskColor),
+                const SizedBox(width: AppSpacing.md),
+                const Expanded(
+                  child: Text(
+                    'No heuristic red flags were triggered by this job offer.',
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          for (var i = 0; i < result.redFlags.length; i++) ...[
+            RedFlagTile(flag: result.redFlags[i]),
+            if (i != result.redFlags.length - 1)
+              const SizedBox(height: AppSpacing.md),
+          ],
+      ],
     );
 
     return Scaffold(
@@ -89,119 +211,26 @@ class ScanResultScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: AppSpacing.screenPadding,
-          children: [
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                children: [
-                  RiskGauge(score: result.riskScore, level: result.riskLevel),
-                  const SizedBox(height: AppSpacing.md),
-                  AppRiskBadge(level: result.riskLevel),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    result.jobTitle,
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+        child: SingleChildScrollView(
+          child: AppResponsiveContainer(
+            child: useTwoColumns
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 4, child: summaryColumn),
+                      const SizedBox(width: AppSpacing.xl),
+                      Expanded(flex: 5, child: flagsColumn),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      summaryColumn,
+                      const SizedBox(height: AppSpacing.xxl),
+                      flagsColumn,
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${result.companyName} · ${DateFormatter.formatDateTime(result.scannedAt)}',
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppCard(
-              color: riskContainer,
-              borderColor: riskColor.withValues(alpha: 0.35),
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    RiskScoreHelper.icon(result.riskLevel),
-                    color: riskColor,
-                    size: 22,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      RiskScoreHelper.recommendation(result.riskLevel),
-                      style: textTheme.bodyMedium?.copyWith(
-                        height: 1.4,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            AppSectionHeader(
-              title: 'Detected Red Flags (${result.redFlags.length})',
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (result.redFlags.isEmpty)
-              AppCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.check_circle_outline_rounded,
-                      color: riskColor,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    const Expanded(
-                      child: Text(
-                        'No heuristic red flags were triggered by this job offer.',
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              for (var i = 0; i < result.redFlags.length; i++) ...[
-                RedFlagTile(flag: result.redFlags[i]),
-                if (i != result.redFlags.length - 1)
-                  const SizedBox(height: AppSpacing.md),
-              ],
-            if (result.recruiterEmail != null || result.sourceUrl != null) ...[
-              const SizedBox(height: AppSpacing.xxl),
-              const AppSectionHeader(title: 'Submitted Metadata'),
-              const SizedBox(height: AppSpacing.md),
-              AppCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (result.recruiterEmail != null)
-                      _MetaRow(
-                        icon: Icons.alternate_email_rounded,
-                        label: 'Email',
-                        value: result.recruiterEmail!,
-                      ),
-                    if (result.recruiterEmail != null &&
-                        result.sourceUrl != null)
-                      const Divider(height: AppSpacing.xl),
-                    if (result.sourceUrl != null)
-                      _MetaRow(
-                        icon: Icons.link_rounded,
-                        label: 'Source URL',
-                        value: result.sourceUrl!,
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -225,22 +254,18 @@ class _MetaRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Row(
       children: [
-        Icon(icon, size: 18, color: colors.onSurfaceVariant),
+        Icon(icon, size: 19, color: colors.primary),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
+              Text(label, style: textTheme.labelSmall),
+              const SizedBox(height: 1),
               Text(
                 value,
                 style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

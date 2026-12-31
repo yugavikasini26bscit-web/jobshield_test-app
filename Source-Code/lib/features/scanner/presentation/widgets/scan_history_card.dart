@@ -7,7 +7,7 @@ import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../domain/entities/job_scan_result.dart';
 
-/// Summary list card for a previously scanned job offer.
+/// Polished summary card for a previously scanned job offer.
 class ScanHistoryCard extends StatelessWidget {
   const ScanHistoryCard({
     super.key,
@@ -24,34 +24,49 @@ class ScanHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    final scoreColor = RiskScoreHelper.color(result.riskLevel);
+    final scoreColor = RiskScoreHelper.colorOf(context, result.riskLevel);
+    final scoreBg = RiskScoreHelper.containerColorOf(context, result.riskLevel);
 
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      padding: const EdgeInsets.all(AppSpacing.md + 3),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: RiskScoreHelper.containerColor(
-                result.riskLevel,
-                Theme.of(context).brightness,
+              color: scoreBg,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: scoreColor.withValues(alpha: 0.24),
+                width: 1,
               ),
-              borderRadius: BorderRadius.circular(14),
             ),
-            child: Center(
-              child: Text(
-                '${result.riskScore}',
-                style: textTheme.titleMedium?.copyWith(
-                  color: scoreColor,
-                  fontWeight: FontWeight.w800,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '${result.riskScore}',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: scoreColor,
+                    fontWeight: FontWeight.w800,
+                    height: 1.0,
+                  ),
                 ),
-              ),
+                Text(
+                  'RISK',
+                  style: TextStyle(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                    color: scoreColor.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.md + 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,9 +75,7 @@ class ScanHistoryCard extends StatelessWidget {
                   result.jobTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: textTheme.titleSmall,
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -73,15 +86,17 @@ class ScanHistoryCard extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Row(
+                const SizedBox(height: 7),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     AppRiskBadge(level: result.riskLevel, compact: true),
-                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       '${result.redFlags.length} flag${result.redFlags.length == 1 ? '' : 's'}',
                       style: textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ],

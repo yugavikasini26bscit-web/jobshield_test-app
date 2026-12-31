@@ -5,13 +5,14 @@ import 'package:provider/provider.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_responsive.dart';
 import '../../domain/entities/job_scan_result.dart';
 import '../providers/scan_controller.dart';
 import '../widgets/scan_history_card.dart';
 
 enum _HistoryFilter { all, flagged, safe }
 
-/// Searchable and filterable list of all locally persisted job scans.
+/// Responsive searchable and filterable scan history list/grid.
 class ScanHistoryScreen extends StatefulWidget {
   const ScanHistoryScreen({super.key});
 
@@ -74,6 +75,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
   Widget build(BuildContext context) {
     final controller = context.watch<ScanController>();
     final filtered = _applyFilters(controller.history);
+    final isWide = AppBreakpoints.isWide(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -98,112 +100,111 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 actionLabel: 'Scan a job offer',
                 onAction: () => context.go(AppRoutes.scan),
               )
-            : Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: _searchController,
-                          onChanged: (value) =>
-                              setState(() => _query = value),
-                          decoration: InputDecoration(
-                            hintText: 'Search by job title or company',
-                            prefixIcon: const Icon(Icons.search_rounded),
-                            suffixIcon: _query.isNotEmpty
-                                ? IconButton(
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _query = '');
-                                    },
-                                    icon: const Icon(Icons.close_rounded),
-                                  )
-                                : null,
-                          ),
+            : SingleChildScrollView(
+                child: AppResponsiveContainer(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        controller: _searchController,
+                        onChanged: (value) => setState(() => _query = value),
+                        decoration: InputDecoration(
+                          hintText: 'Search by job title or company',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _query.isNotEmpty
+                              ? IconButton(
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _query = '');
+                                  },
+                                  icon: const Icon(Icons.close_rounded),
+                                )
+                              : null,
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        Row(
-                          children: [
-                            _FilterChipItem(
-                              label: 'All (${controller.totalScans})',
-                              selected: _filter == _HistoryFilter.all,
-                              onSelected: () =>
-                                  setState(() => _filter = _HistoryFilter.all),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            _FilterChipItem(
-                              label: 'Flagged (${controller.flaggedCount})',
-                              selected: _filter == _HistoryFilter.flagged,
-                              onSelected: () => setState(
-                                () => _filter = _HistoryFilter.flagged,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            _FilterChipItem(
-                              label: 'Safe (${controller.safeCount})',
-                              selected: _filter == _HistoryFilter.safe,
-                              onSelected: () => setState(
-                                () => _filter = _HistoryFilter.safe,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: filtered.isEmpty
-                        ? const AppEmptyState(
-                            icon: Icons.filter_list_off_rounded,
-                            title: 'No matching scans',
-                            message:
-                                'Try adjusting your search text or selected filter.',
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                            itemCount: filtered.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: AppSpacing.md),
-                            itemBuilder: (context, index) {
-                              final item = filtered[index];
-                              return ScanHistoryCard(
-                                result: item,
-                                onTap: () => context.push(
-                                  AppRoutes.scanResultPath(item.id),
-                                  extra: item,
-                                ),
-                                onDelete: () =>
-                                    controller.deleteScan(item.id),
-                              );
-                            },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          ChoiceChip(
+                            label: Text('All (${controller.totalScans})'),
+                            selected: _filter == _HistoryFilter.all,
+                            onSelected: (_) =>
+                                setState(() => _filter = _HistoryFilter.all),
+                            showCheckmark: false,
                           ),
+                          ChoiceChip(
+                            label: Text('Flagged (${controller.flaggedCount})'),
+                            selected: _filter == _HistoryFilter.flagged,
+                            onSelected: (_) => setState(
+                              () => _filter = _HistoryFilter.flagged,
+                            ),
+                            showCheckmark: false,
+                          ),
+                          ChoiceChip(
+                            label: Text('Safe (${controller.safeCount})'),
+                            selected: _filter == _HistoryFilter.safe,
+                            onSelected: (_) =>
+                                setState(() => _filter = _HistoryFilter.safe),
+                            showCheckmark: false,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      if (filtered.isEmpty)
+                        const AppEmptyState(
+                          icon: Icons.filter_list_off_rounded,
+                          title: 'No matching scans',
+                          message:
+                              'Try adjusting your search text or selected filter.',
+                        )
+                      else if (isWide)
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            const spacing = AppSpacing.md;
+                            final cardWidth =
+                                (constraints.maxWidth - spacing) / 2;
+                            return Wrap(
+                              spacing: spacing,
+                              runSpacing: spacing,
+                              children: [
+                                for (final item in filtered)
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: ScanHistoryCard(
+                                      result: item,
+                                      onTap: () => context.push(
+                                        AppRoutes.scanResultPath(item.id),
+                                        extra: item,
+                                      ),
+                                      onDelete: () =>
+                                          controller.deleteScan(item.id),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        )
+                      else
+                        for (var i = 0; i < filtered.length; i++) ...[
+                          ScanHistoryCard(
+                            result: filtered[i],
+                            onTap: () => context.push(
+                              AppRoutes.scanResultPath(filtered[i].id),
+                              extra: filtered[i],
+                            ),
+                            onDelete: () =>
+                                controller.deleteScan(filtered[i].id),
+                          ),
+                          if (i != filtered.length - 1)
+                            const SizedBox(height: AppSpacing.md),
+                        ],
+                    ],
                   ),
-                ],
+                ),
               ),
       ),
-    );
-  }
-}
-
-class _FilterChipItem extends StatelessWidget {
-  const _FilterChipItem({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onSelected(),
-      showCheckmark: false,
     );
   }
 }

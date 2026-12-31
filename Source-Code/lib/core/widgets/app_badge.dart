@@ -4,7 +4,7 @@ import '../../features/scanner/domain/entities/job_scan_result.dart';
 import '../theme/app_typography.dart';
 import '../utils/risk_score_helper.dart';
 
-/// Compact semantic pill badge displaying a scan's [RiskLevel].
+/// Theme-aware semantic pill badge displaying a scan's [RiskLevel].
 class AppRiskBadge extends StatelessWidget {
   const AppRiskBadge({
     super.key,
@@ -17,18 +17,18 @@ class AppRiskBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final fg = RiskScoreHelper.color(level);
-    final bg = RiskScoreHelper.containerColor(level, brightness);
+    final fg = RiskScoreHelper.colorOf(context, level);
+    final bg = RiskScoreHelper.containerColorOf(context, level);
 
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? AppSpacing.sm + 2 : AppSpacing.md,
-        vertical: compact ? 3 : 5,
+        vertical: compact ? 3.5 : 5.5,
       ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: fg.withValues(alpha: 0.22), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -45,7 +45,7 @@ class AppRiskBadge extends StatelessWidget {
               color: fg,
               fontSize: compact ? 11.5 : 12.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.1,
+              letterSpacing: 0.15,
             ),
           ),
         ],

@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_responsive.dart';
 import '../../../../core/widgets/app_section_header.dart';
 import '../../../scanner/presentation/providers/scan_controller.dart';
 import '../providers/settings_controller.dart';
 
-/// App preferences for theme, detection strictness, and local data management.
+/// Responsive settings screen with consistent theme controls and local data options.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -18,124 +20,182 @@ class SettingsScreen extends StatelessWidget {
     final scans = context.watch<ScanController>();
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: SafeArea(
-        child: ListView(
-          padding: AppSpacing.screenPadding,
-          children: [
-            const AppSectionHeader(title: 'Appearance'),
-            const SizedBox(height: AppSpacing.md),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Theme Mode',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SegmentedButton<ThemeMode>(
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text('System'),
-                        icon: Icon(Icons.brightness_auto_rounded, size: 17),
+        child: SingleChildScrollView(
+          child: AppResponsiveContainer(
+            maxWidth: 720,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppSectionHeader(
+                  title: 'Appearance',
+                  subtitle: 'Applies consistently across every screen',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.palette_outlined, color: colors.primary),
+                          const SizedBox(width: AppSpacing.sm + 2),
+                          Text('Theme Mode', style: textTheme.titleSmall),
+                        ],
                       ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text('Light'),
-                        icon: Icon(Icons.light_mode_outlined, size: 17),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text('Dark'),
-                        icon: Icon(Icons.dark_mode_outlined, size: 17),
+                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: Text('System'),
+                              icon: Icon(
+                                Icons.brightness_auto_rounded,
+                                size: 17,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: Text('Light'),
+                              icon: Icon(Icons.light_mode_outlined, size: 17),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: Text('Dark'),
+                              icon: Icon(Icons.dark_mode_outlined, size: 17),
+                            ),
+                          ],
+                          selected: {settings.themeMode},
+                          onSelectionChanged: (selection) {
+                            settings.setThemeMode(selection.first);
+                          },
+                        ),
                       ),
                     ],
-                    selected: {settings.themeMode},
-                    onSelectionChanged: (selection) {
-                      settings.setThemeMode(selection.first);
-                    },
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            const AppSectionHeader(title: 'Detection Engine'),
-            const SizedBox(height: AppSpacing.md),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: SwitchListTile(
-                title: const Text(
-                  'Strict detection mode',
-                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text(
-                  'Applies higher scrutiny to free email domains and very brief job postings.',
+                const SizedBox(height: AppSpacing.xxl),
+                const AppSectionHeader(
+                  title: 'Detection Engine',
+                  subtitle: 'Fine-tune how strictly offers are evaluated',
                 ),
-                value: settings.strictDetection,
-                onChanged: settings.setStrictDetection,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            const AppSectionHeader(title: 'Local Storage'),
-            const SizedBox(height: AppSpacing.md),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                leading: Icon(
-                  Icons.delete_sweep_outlined,
-                  color: colors.error,
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.xs,
+                    ),
+                    secondary: Icon(Icons.tune_rounded, color: colors.primary),
+                    title: Text(
+                      'Strict detection mode',
+                      style: textTheme.titleSmall,
+                    ),
+                    subtitle: Text(
+                      'Applies higher scrutiny to personal email domains and brief listings.',
+                      style: textTheme.bodySmall,
+                    ),
+                    value: settings.strictDetection,
+                    onChanged: settings.setStrictDetection,
+                  ),
                 ),
-                title: const Text(
-                  'Clear saved scan history',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                const SizedBox(height: AppSpacing.xxl),
+                const AppSectionHeader(title: 'Local Storage'),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.xs,
+                    ),
+                    leading: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: tokens.highRiskContainer,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        Icons.delete_sweep_outlined,
+                        color: tokens.highRiskColor,
+                        size: 20,
+                      ),
+                    ),
+                    title: Text(
+                      'Clear saved scan history',
+                      style: textTheme.titleSmall,
+                    ),
+                    subtitle: Text(
+                      '${scans.totalScans} scan(s) stored on device',
+                      style: textTheme.bodySmall,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: scans.totalScans == 0
+                        ? null
+                        : () async {
+                            await scans.clearAllScans();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Scan history cleared.'),
+                                ),
+                              );
+                            }
+                          },
+                  ),
                 ),
-                subtitle: Text('${scans.totalScans} scan(s) stored on device'),
-                onTap: scans.totalScans == 0
-                    ? null
-                    : () async {
-                        await scans.clearAllScans();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Scan history cleared.'),
+                const SizedBox(height: AppSpacing.xxl),
+                const AppSectionHeader(title: 'About'),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: tokens.heroGradient),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(
+                          Icons.shield_rounded,
+                          color: Colors.white,
+                          size: 23,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${AppConstants.appName} v${AppConstants.appVersion}',
+                              style: textTheme.titleSmall,
                             ),
-                          );
-                        }
-                      },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            const AppSectionHeader(title: 'About'),
-            const SizedBox(height: AppSpacing.md),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${AppConstants.appName} v${AppConstants.appVersion}',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                            const SizedBox(height: 2),
+                            Text(
+                              AppConstants.appTagline,
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppConstants.appTagline,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

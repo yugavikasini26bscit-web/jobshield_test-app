@@ -4,7 +4,7 @@ import '../../features/scanner/domain/entities/job_scan_result.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
 
-/// Central helper mapping numeric scam risk scores to labels, colors, and icons.
+/// Central helper mapping numeric scam risk scores to theme-aware styles.
 abstract final class RiskScoreHelper {
   static RiskLevel levelFromScore(int score) {
     final clamped = score.clamp(0, 100);
@@ -28,11 +28,25 @@ abstract final class RiskScoreHelper {
       'Strong signs of a fraudulent offer. Do not send money, banking details, or government IDs.',
   };
 
-  static Color color(RiskLevel level) => switch (level) {
-    RiskLevel.low => AppColors.safe,
-    RiskLevel.medium => AppColors.caution,
-    RiskLevel.high => AppColors.highRisk,
-  };
+  static Color color(RiskLevel level, {Brightness? brightness}) {
+    final isDark = brightness == Brightness.dark;
+    return switch (level) {
+      RiskLevel.low => isDark ? AppColors.safeDark : AppColors.safeLight,
+      RiskLevel.medium =>
+        isDark ? AppColors.cautionDark : AppColors.cautionLight,
+      RiskLevel.high =>
+        isDark ? AppColors.highRiskDark : AppColors.highRiskLight,
+    };
+  }
+
+  static Color colorOf(BuildContext context, RiskLevel level) {
+    final tokens = context.tokens;
+    return switch (level) {
+      RiskLevel.low => tokens.safeColor,
+      RiskLevel.medium => tokens.cautionColor,
+      RiskLevel.high => tokens.highRiskColor,
+    };
+  }
 
   static Color containerColor(RiskLevel level, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
@@ -47,6 +61,15 @@ abstract final class RiskScoreHelper {
         isDark
             ? AppColors.highRiskContainerDark
             : AppColors.highRiskContainerLight,
+    };
+  }
+
+  static Color containerColorOf(BuildContext context, RiskLevel level) {
+    final tokens = context.tokens;
+    return switch (level) {
+      RiskLevel.low => tokens.safeContainer,
+      RiskLevel.medium => tokens.cautionContainer,
+      RiskLevel.high => tokens.highRiskContainer,
     };
   }
 
