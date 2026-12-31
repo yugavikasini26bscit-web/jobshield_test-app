@@ -32,7 +32,25 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
 
-      expect(find.text('INSTANT SCANNING'), findsOneWidget);
+      expect(find.text('JOBSHIELD OBJECTIVE'), findsOneWidget);
+      expect(find.text('1 / 4'), findsOneWidget);
+
+      await tester.tap(find.text('Remote Work'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.text('SMART DETECTION'), findsOneWidget);
+      expect(find.text('2 / 4'), findsOneWidget);
+
+      await tester.tap(find.text('Safe Offer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Looks Safe (0) · Verified Domain'), findsOneWidget);
+
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 4'), findsOneWidget);
+
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
